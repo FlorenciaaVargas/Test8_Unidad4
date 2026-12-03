@@ -1,5 +1,4 @@
 # Test8_Unidad4
-# PAQUETE TEST 8 - PLANTILLA UNIDAD 1
 
 ## Archivos incluidos
 
