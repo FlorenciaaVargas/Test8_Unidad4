@@ -1,0 +1,36 @@
+{
+  "n_observaciones": 60,
+  "n_vigas": 12,
+  "filas_train_validation_test": [
+    40,
+    10,
+    10
+  ],
+  "vigas_train": [
+    "V000",
+    "V001",
+    "V002",
+    "V004",
+    "V005",
+    "V006",
+    "V007",
+    "V008"
+  ],
+  "vigas_validation": [
+    "V003",
+    "V011"
+  ],
+  "vigas_test": [
+    "V009",
+    "V010"
+  ],
+  "deflexion_media_csv_mm": 0.7523750666666668,
+  "deflexion_media_EB_mm": 0.7349564280681691,
+  "MAE_baseline_EB_mm": 0.01741863859849754,
+  "error_absoluto_maximo_mm": 0.04559054652622252,
+  "version_python": "3.13.5",
+  "version_pandas": "2.2.3",
+  "version_numpy": "2.3.5",
+  "version_scikit_learn": "1.8.0",
+  "controles": "OK: train, validation y test no comparten beam_id"
+}
