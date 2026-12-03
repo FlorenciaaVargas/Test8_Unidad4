@@ -1,0 +1,75 @@
+\section{Objetivo y diagnóstico}
+Se audita el procedimiento entregado para 12 vigas (\texttt{beam\_id}) con
+cinco casos de carga por viga (60 observaciones). El objetivo es estimar la
+generalización a vigas no observadas, por lo que la partición debe respetar
+la identidad de cada estructura.
+
+\begin{table}[ht]
+\centering
+\caption{Riesgos identificados en el procedimiento original.}
+\small
+\begin{tabular}{p{2.45cm}p{3.0cm}p{3.0cm}p{3.0cm}}
+\toprule
+\textbf{Problema} & \textbf{Causa} & \textbf{Efecto} & \textbf{Corrección}\\
+\midrule
+Partición por filas &
+\texttt{train\_test\_split} ignora \texttt{beam\_id}. &
+Casos de una misma viga pueden quedar en train y test; la evaluación deja
+de representar vigas nuevas. &
+Dividir por grupos completos usando \texttt{GroupShuffleSplit}.\\
+Escalamiento antes de dividir &
+\texttt{fit\_transform} se aplica a las 60 filas. &
+La media y desviación incluyen información del conjunto que luego será test. &
+Separar primero; ajustar \texttt{StandardScaler} solo con train.\\
+Sin control de independencia &
+El original solo imprime dimensiones; no compara identificadores. &
+No detecta ni demuestra solapamiento entre conjuntos. &
+Usar aserciones de disyunción y guardar el manifiesto de partición.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Corrección y comprobación reproducible}
+El script corregido reserva 8 vigas (40 filas) para entrenamiento, 2 (10 filas)
+para validación y 2 (10 filas) para prueba. La partición se fija con semillas
+42 y 43. Se comprueba automáticamente que los conjuntos de identificadores
+sean mutuamente excluyentes mediante \texttt{isdisjoint()} y \texttt{assert}.
+La ejecución produjo:
+\begin{quote}\small
+\texttt{AUDITORIA CORREGIDA: OK}\\
+\texttt{train=40, validation=10, test=10}\\
+\texttt{Control de solapamiento: OK}
+\end{quote}
+El escalador se ajusta exclusivamente con las 40 observaciones de train;
+validation y test reciben únicamente \texttt{transform}. Esta secuencia evita
+que estadísticas de los conjuntos reservados intervengan en el ajuste
+\parencite{scikit-learn-common-pitfalls,scikit-learn-group-shuffle}.
+
+\section{Referencia física y unidades}
+Como referencia independiente de las etiquetas, se considera una viga
+prismática rectangular en voladizo, con carga puntual $P$ en el extremo libre,
+material elástico lineal y pequeñas deformaciones. Para Euler--Bernoulli:
+\[
+ I=\frac{bh^3}{12},\qquad
+ \delta_{EB}=\frac{PL^3}{3EI}
+ =\frac{4PL^3}{Ebh^3}.
+\]
+Con $P$ en N, $L,b,h$ en m, $E$ en Pa e $I$ en m$^4$, la deflexión se obtiene
+en m y se multiplica por 1000 para expresarla en mm. Para el CSV, la media
+observada es 0.752375 mm, la media del baseline es 0.734956 mm y el error
+absoluto medio (MAE) es 0.017419 mm. El archivo identifica el origen como
+\texttt{sintetico\_analitico\_con\_cortante}; la diferencia es compatible con
+una contribución de deformación por cortante que la expresión elemental de
+Euler--Bernoulli no incorpora. El baseline es una referencia bajo las
+hipótesis indicadas, no una simulación MAPDL ni una validación experimental.
+
+\section{Conclusión y uso de IA}
+La unidad correcta de partición es \texttt{beam\_id}, y el escalador debe
+ajustarse solo con entrenamiento. Las aserciones y los archivos de salida
+permiten verificar y reproducir la separación. No se entrenó una red neuronal,
+de acuerdo con la consigna.
+
+Se utilizó IA generativa como apoyo para comprender los riesgos, revisar la
+implementación y redactar documentación. La estudiante debe revisar el código,
+ejecutar las comprobaciones y verificar los resultados antes de entregar.
+La IA no se considera fuente de validación de resultados numéricos.
