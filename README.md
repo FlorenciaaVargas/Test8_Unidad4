@@ -49,7 +49,3 @@ python pipeline_corregido.py
 3. Revisar personalmente el código y los resultados.
 4. Renombrar el PDF y el ZIP según el formato solicitado: `T08_ApellidoNombre`.
 5. Recordar que el cuestionario de Moodle se responde por separado.
-
----
-
-**Fin del documento.**
